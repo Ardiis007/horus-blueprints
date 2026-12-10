@@ -1,0 +1,203 @@
+blueprint:
+  name: Automatización - Grabación Cámara
+  description: Graba un video cada vez que se abre la puerta.
+  domain: automation
+  homeassistant:
+    min_version: 2024.10.0
+  input:
+    grabacion:
+      name: Grabación
+      icon: mdi:cctv
+      input:
+        sensor:
+          name: Sensor de la puerta
+          selector:
+            entity:
+              filter:
+                - domain: binary_sensor
+        camara:
+          name: Cámara
+          selector:
+            entity:
+              filter:
+                - domain: camera
+        zona:
+          name: Zona (opcional)
+          default: ""
+          selector:
+            text: {}
+        duracion:
+          name: Duración del video
+          default: 15
+          selector:
+            number:
+              min: 5
+              max: 60
+              step: 5
+              unit_of_measurement: s
+              mode: slider
+        antes:
+          name: Segundos antes de la apertura
+          default: 5
+          selector:
+            number:
+              min: 0
+              max: 30
+              step: 1
+              unit_of_measurement: s
+              mode: slider
+    horario:
+      name: Horario
+      icon: mdi:clock-outline
+      collapsed: true
+      input:
+        usar_horario:
+          name: Grabar solo en un horario
+          default: false
+          selector:
+            boolean: {}
+        hora_inicio:
+          name: Desde
+          default: "18:00:00"
+          selector:
+            time: {}
+        hora_fin:
+          name: Hasta
+          default: "07:00:00"
+          selector:
+            time: {}
+        dias:
+          name: Días
+          default: [mon, tue, wed, thu, fri, sat, sun]
+          selector:
+            select:
+              multiple: true
+              mode: list
+              options:
+                - {label: Lunes, value: mon}
+                - {label: Martes, value: tue}
+                - {label: Miércoles, value: wed}
+                - {label: Jueves, value: thu}
+                - {label: Viernes, value: fri}
+                - {label: Sábado, value: sat}
+                - {label: Domingo, value: sun}
+    correo:
+      name: Correo
+      icon: mdi:email-outline
+      collapsed: true
+      input:
+        destinatarios:
+          name: Enviar alerta a
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+                - domain: notify
+                  integration: smtp
+    borrado:
+      name: Borrado automático
+      icon: mdi:delete-clock-outline
+      collapsed: true
+      input:
+        borrar:
+          name: Borrar videos viejos
+          default: true
+          selector:
+            boolean: {}
+        dias_borrado:
+          name: Borrar videos con más de
+          default: 3
+          selector:
+            number:
+              min: 1
+              max: 30
+              step: 1
+              unit_of_measurement: días
+              mode: slider
+        hora_borrado:
+          name: Hora del borrado
+          default: "07:15:00"
+          selector:
+            time: {}
+
+mode: single
+max_exceeded: silent
+
+variables:
+  zona_texto: !input zona
+  camara_id: !input camara
+  zona_in: >-
+    {% set z = (zona_texto | default('')) | trim %}
+    {{ z if z != '' else (state_attr(camara_id, 'friendly_name') | default('Camara', true)) }}
+  zona_archivo: >-
+    {{ zona_in | trim | regex_replace('\\s+', '_')
+    | regex_replace('[^\\w-]', '') }}
+  duracion: !input duracion
+  antes: !input antes
+  destinatarios: !input destinatarios
+  usar_horario: !input usar_horario
+  borrar: !input borrar
+  dias_borrado: !input dias_borrado
+
+triggers:
+  - trigger: state
+    entity_id: !input sensor
+    to: "on"
+    id: puerta
+  - trigger: time
+    at: !input hora_borrado
+    id: borrado
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: puerta
+          - condition: or
+            conditions:
+              - condition: template
+                value_template: "{{ not usar_horario }}"
+              - condition: time
+                after: !input hora_inicio
+                before: !input hora_fin
+                weekday: !input dias
+        sequence:
+          - variables:
+              fecha_evento: "{{ now().strftime('%d/%m/%Y') }}"
+              hora_evento: "{{ now().strftime('%I:%M %p') }}"
+              archivo: >-
+                /media/grabaciones/CAM_{{ zona_archivo }}_{{
+                now().strftime('%Y-%m-%d_%H-%M-%S') }}.mp4
+          - parallel:
+              - action: camera.record
+                continue_on_error: true
+                target:
+                  entity_id: !input camara
+                data:
+                  filename: "{{ archivo }}"
+                  duration: "{{ duracion | int }}"
+                  lookback: "{{ antes | int }}"
+              - if:
+                  - condition: template
+                    value_template: "{{ destinatarios | count > 0 }}"
+                then:
+                  - action: smtp.send_message
+                    continue_on_error: true
+                    target:
+                      entity_id: "{{ destinatarios }}"
+                    data:
+                      title: ALERTA DE SEGURIDAD - HORUS
+                      message: >-
+                        ALERTA: se abrió la puerta de {{ zona_in | trim }}
+                        el {{ fecha_evento }} a las {{ hora_evento }}.
+      - conditions:
+          - condition: trigger
+            id: borrado
+          - condition: template
+            value_template: "{{ borrar }}"
+        sequence:
+          - action: shell_command.horus_borrar_videos
+            data:
+              zona: "{{ zona_archivo }}"
+              minutos: "{{ (dias_borrado | int) * 1440 }}"
