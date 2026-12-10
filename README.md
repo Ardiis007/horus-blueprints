@@ -10,14 +10,12 @@ Plano (blueprint) de Home Assistant para los controladores HORUS NEXXO 800. Cada
 4. Pega este enlace y pulsa **Vista previa** y luego **Importar plano**:
 
 ```
-https://raw.githubusercontent.com/USUARIO/REPOSITORIO/main/horus_grabacion_camara.yaml
+https://raw.githubusercontent.com/Ardiis007/horus-blueprints/main/horus_grabacion_camara.yaml
 ```
-
-Cambia `USUARIO` y `REPOSITORIO` por los de este repositorio.
 
 Botón directo (abre tu Home Assistant con el enlace ya cargado):
 
-[![Importar plano a mi Home Assistant](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2FUSUARIO%2FREPOSITORIO%2Fmain%2Fhorus_grabacion_camara.yaml)
+[![Importar plano a mi Home Assistant](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2FArdiis007%2Fhorus-blueprints%2Fmain%2Fhorus_grabacion_camara.yaml)
 
 ## Qué hace
 
