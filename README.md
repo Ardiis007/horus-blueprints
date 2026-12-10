@@ -13,12 +13,16 @@ Plano (blueprint) de Home Assistant para los controladores HORUS NEXXO 800. Cada
 https://raw.githubusercontent.com/Ardiis007/horus-blueprints/main/horus_grabacion_camara.yaml
 ```
 
+Botón directo (abre tu Home Assistant con el enlace ya cargado):
+
+[![Importar plano a mi Home Assistant](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2FArdiis007%2Fhorus-blueprints%2Fmain%2Fhorus_grabacion_camara.yaml)
+
 ## Qué hace
 
 - **Graba** cuando el sensor de la puerta pasa a abierto. El archivo queda en `/media/grabaciones` con el nombre `CAM_ZONA_AAAA-MM-DD_HH-mm-ss.mp4`.
 - **Incluye segundos antes de la apertura**, para que el video muestre quién llegó a la puerta, no solo lo que pasa después.
 - **Envía un correo** de alerta a los destinatarios que elijas (opcional).
-- **Limita por horario y días** (opcional).
+- **Horario de grabación y horario de correo, cada uno por separado** (opcional). Por ejemplo, grabar siempre y enviar correo solo de 6 p. m. a 7 a. m.
 - **Borra los videos viejos** de esa zona una vez al día a la hora que elijas.
 
 ## Opciones del plano
@@ -30,13 +34,14 @@ https://raw.githubusercontent.com/Ardiis007/horus-blueprints/main/horus_grabacio
 | Grabación | Zona (opcional) | Nombre de la cámara |
 | Grabación | Duración del video | 15 s (5 a 60 s) |
 | Grabación | Segundos antes de la apertura | 5 s (0 a 30 s) |
-| Horario | Grabar solo en un horario | No (18:00 a 07:00, todos los días, si se activa) |
+| Horario de grabación | Grabar solo en un horario | No (18:00 a 07:00, todos los días, si se activa) |
 | Correo | Enviar alerta a | Nadie |
+| Correo | Enviar correo solo en un horario | No (18:00 a 07:00, todos los días, si se activa) |
 | Borrado automático | Borrar videos viejos | Sí |
 | Borrado automático | Borrar videos con más de | 3 días |
 | Borrado automático | Hora del borrado | 07:15 |
 
-Las secciones Horario, Correo y Borrado automático vienen cerradas; se abren al tocarlas.
+Las secciones Horario de grabación, Correo y Borrado automático vienen cerradas; se abren al tocarlas.
 
 ## Requisitos
 
@@ -50,7 +55,7 @@ shell_command:
 ```
 
   Solo borra archivos `CAM_ZONA_…mp4` de la zona de esa automatización. Si ya tienes otro `shell_command:` en el archivo, agrega la línea dentro del bloque existente; no repitas la clave.
-- Para el correo, una integración **SMTP** configurada (envío por Gmail u otro).
+- Para el correo, una integración **SMTP** configurada (envío por Gmail u otro) con al menos un destinatario. El plano solo deja elegir destinatarios que ya existan.
 - Para ver los videos, la tarjeta **Camera Gallery Card**.
 
 ## Crear una automatización por cámara
@@ -63,7 +68,7 @@ Una automatización cubre una cámara y un sensor. Para varias puertas, crea una
 
 ## Estado de las pruebas
 
-- **Probado en simulación** (Home Assistant 2026.8.2): grabación con segundos antes, correo a varios destinatarios y borrado por días sin tocar otras zonas.
+- **Probado en simulación** (Home Assistant 2026.8.2): grabación con segundos antes, correo a varios destinatarios, horario de correo independiente de la grabación (dentro y fuera de hora, día no permitido y horario que cruza la medianoche) y borrado por días sin tocar otras zonas.
 - **No probado en equipo real**: cámara VISTACAM, sensor Z-Wave de puerta y envío real por Gmail.
 
 ## Mantenimiento

@@ -47,7 +47,7 @@ blueprint:
               unit_of_measurement: s
               mode: slider
     horario:
-      name: Horario
+      name: Horario de grabación
       icon: mdi:clock-outline
       collapsed: true
       input:
@@ -95,6 +95,36 @@ blueprint:
               filter:
                 - domain: notify
                   integration: smtp
+        usar_horario_correo:
+          name: Enviar correo solo en un horario
+          default: false
+          selector:
+            boolean: {}
+        hora_inicio_correo:
+          name: Correo desde
+          default: "18:00:00"
+          selector:
+            time: {}
+        hora_fin_correo:
+          name: Correo hasta
+          default: "07:00:00"
+          selector:
+            time: {}
+        dias_correo:
+          name: Días del correo
+          default: [mon, tue, wed, thu, fri, sat, sun]
+          selector:
+            select:
+              multiple: true
+              mode: list
+              options:
+                - {label: Lunes, value: mon}
+                - {label: Martes, value: tue}
+                - {label: Miércoles, value: wed}
+                - {label: Jueves, value: thu}
+                - {label: Viernes, value: fri}
+                - {label: Sábado, value: sat}
+                - {label: Domingo, value: sun}
     borrado:
       name: Borrado automático
       icon: mdi:delete-clock-outline
@@ -137,6 +167,7 @@ variables:
   antes: !input antes
   destinatarios: !input destinatarios
   usar_horario: !input usar_horario
+  usar_horario_correo: !input usar_horario_correo
   borrar: !input borrar
   dias_borrado: !input dias_borrado
 
@@ -154,14 +185,6 @@ actions:
       - conditions:
           - condition: trigger
             id: puerta
-          - condition: or
-            conditions:
-              - condition: template
-                value_template: "{{ not usar_horario }}"
-              - condition: time
-                after: !input hora_inicio
-                before: !input hora_fin
-                weekday: !input dias
         sequence:
           - variables:
               fecha_evento: "{{ now().strftime('%d/%m/%Y') }}"
@@ -170,17 +193,35 @@ actions:
                 /media/grabaciones/CAM_{{ zona_archivo }}_{{
                 now().strftime('%Y-%m-%d_%H-%M-%S') }}.mp4
           - parallel:
-              - action: camera.record
-                continue_on_error: true
-                target:
-                  entity_id: !input camara
-                data:
-                  filename: "{{ archivo }}"
-                  duration: "{{ duracion | int }}"
-                  lookback: "{{ antes | int }}"
+              - if:
+                  - condition: or
+                    conditions:
+                      - condition: template
+                        value_template: "{{ not usar_horario }}"
+                      - condition: time
+                        after: !input hora_inicio
+                        before: !input hora_fin
+                        weekday: !input dias
+                then:
+                  - action: camera.record
+                    continue_on_error: true
+                    target:
+                      entity_id: !input camara
+                    data:
+                      filename: "{{ archivo }}"
+                      duration: "{{ duracion | int }}"
+                      lookback: "{{ antes | int }}"
               - if:
                   - condition: template
                     value_template: "{{ destinatarios | count > 0 }}"
+                  - condition: or
+                    conditions:
+                      - condition: template
+                        value_template: "{{ not usar_horario_correo }}"
+                      - condition: time
+                        after: !input hora_inicio_correo
+                        before: !input hora_fin_correo
+                        weekday: !input dias_correo
                 then:
                   - action: smtp.send_message
                     continue_on_error: true
