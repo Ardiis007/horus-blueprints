@@ -13,6 +13,10 @@ Plano (blueprint) de Home Assistant para los controladores HORUS NEXXO 800. Cada
 https://raw.githubusercontent.com/Ardiis007/horus-blueprints/main/horus_grabacion_camara.yaml
 ```
 
+Botón directo (abre tu Home Assistant con el enlace ya cargado):
+
+[![Importar plano a mi Home Assistant](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2FArdiis007%2Fhorus-blueprints%2Fmain%2Fhorus_grabacion_camara.yaml)
+
 ## Qué hace
 
 - **Graba** cuando el sensor de la puerta pasa a abierto. El archivo queda en `/media/grabaciones` con el nombre `CAM_ZONA_AAAA-MM-DD_HH-mm-ss.mp4`.
@@ -31,8 +35,10 @@ https://raw.githubusercontent.com/Ardiis007/horus-blueprints/main/horus_grabacio
 | Grabación | Duración del video | 15 s (5 a 60 s) |
 | Grabación | Segundos antes de la apertura | 5 s (0 a 30 s) |
 | Horario de grabación | Grabar solo en un horario | No (18:00 a 07:00, todos los días, si se activa) |
+| Horario de grabación | Días de todo el día (sin horario) | Ninguno. Ej.: sábado y domingo graban todo el día |
 | Correo | Enviar alerta a | Nadie |
 | Correo | Enviar correo solo en un horario | No (18:00 a 07:00, todos los días, si se activa) |
+| Correo | Días de todo el día del correo (sin horario) | Ninguno |
 | Borrado automático | Borrar videos viejos | Sí |
 | Borrado automático | Borrar videos con más de | 3 días |
 | Borrado automático | Hora del borrado | 07:15 |

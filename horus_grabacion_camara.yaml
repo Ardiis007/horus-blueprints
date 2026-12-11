@@ -81,6 +81,21 @@ blueprint:
                 - {label: Viernes, value: fri}
                 - {label: Sábado, value: sat}
                 - {label: Domingo, value: sun}
+        dias_todo_el_dia:
+          name: Días de todo el día (sin horario)
+          default: []
+          selector:
+            select:
+              multiple: true
+              mode: list
+              options:
+                - {label: Lunes, value: mon}
+                - {label: Martes, value: tue}
+                - {label: Miércoles, value: wed}
+                - {label: Jueves, value: thu}
+                - {label: Viernes, value: fri}
+                - {label: Sábado, value: sat}
+                - {label: Domingo, value: sun}
     correo:
       name: Correo
       icon: mdi:email-outline
@@ -113,6 +128,21 @@ blueprint:
         dias_correo:
           name: Días del correo
           default: [mon, tue, wed, thu, fri, sat, sun]
+          selector:
+            select:
+              multiple: true
+              mode: list
+              options:
+                - {label: Lunes, value: mon}
+                - {label: Martes, value: tue}
+                - {label: Miércoles, value: wed}
+                - {label: Jueves, value: thu}
+                - {label: Viernes, value: fri}
+                - {label: Sábado, value: sat}
+                - {label: Domingo, value: sun}
+        dias_todo_el_dia_correo:
+          name: Días de todo el día del correo (sin horario)
+          default: []
           selector:
             select:
               multiple: true
@@ -202,6 +232,8 @@ actions:
                         after: !input hora_inicio
                         before: !input hora_fin
                         weekday: !input dias
+                      - condition: time
+                        weekday: !input dias_todo_el_dia
                 then:
                   - action: camera.record
                     continue_on_error: true
@@ -222,6 +254,8 @@ actions:
                         after: !input hora_inicio_correo
                         before: !input hora_fin_correo
                         weekday: !input dias_correo
+                      - condition: time
+                        weekday: !input dias_todo_el_dia_correo
                 then:
                   - action: smtp.send_message
                     continue_on_error: true
