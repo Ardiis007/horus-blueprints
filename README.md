@@ -30,16 +30,20 @@ https://raw.githubusercontent.com/Ardiis007/horus-blueprints/main/horus_grabacio
 | Grabación | Zona (opcional) | Nombre de la cámara |
 | Grabación | Duración del video | 15 s (5 a 60 s) |
 | Grabación | Segundos antes de la apertura | 5 s (0 a 30 s) |
-| Horario de grabación | Grabar solo en un horario | No (18:00 a 07:00, todos los días, si se activa) |
+| Horario de grabación | Grabar solo en un horario | No |
+| Horario de grabación | Desde / Hasta | 18:00 a 07:00 (solo si activas el interruptor) |
+| Horario de grabación | Días con horario | Todos los días (menú desplegable, quita los que no quieras) |
 | Horario de grabación | Días de todo el día (sin horario) | Ninguno. Ej.: sábado y domingo graban todo el día |
 | Correo | Enviar alerta a | Nadie |
-| Correo | Enviar correo solo en un horario | No (18:00 a 07:00, todos los días, si se activa) |
-| Correo | Días de todo el día del correo (sin horario) | Ninguno |
+| Horario del correo | Enviar correo solo en un horario | No |
+| Horario del correo | Desde / Hasta | 18:00 a 07:00 (solo si activas el interruptor) |
+| Horario del correo | Días con horario | Todos los días (menú desplegable) |
+| Horario del correo | Días de todo el día del correo (sin horario) | Ninguno |
 | Borrado automático | Borrar videos viejos | Sí |
 | Borrado automático | Borrar videos con más de | 3 días |
 | Borrado automático | Hora del borrado | 07:15 |
 
-Las secciones Horario de grabación, Correo y Borrado automático vienen cerradas; se abren al tocarlas.
+Las secciones Horario de grabación, Correo, Horario del correo y Borrado automático vienen cerradas; se abren al tocarlas. Los días se eligen en un menú desplegable (aparecen como etiquetas). Home Assistant no permite ocultar campos según un interruptor, así que cada horario tiene su propia sección con una explicación arriba.
 
 ## Requisitos
 

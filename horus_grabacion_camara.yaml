@@ -49,6 +49,7 @@ blueprint:
     horario:
       name: Horario de grabación
       icon: mdi:clock-outline
+      description: "Activa el interruptor para grabar solo entre Desde y Hasta, en los Días con horario. Los Días de todo el día graban a cualquier hora."
       collapsed: true
       input:
         usar_horario:
@@ -67,12 +68,12 @@ blueprint:
           selector:
             time: {}
         dias:
-          name: Días
+          name: Días con horario
           default: [mon, tue, wed, thu, fri, sat, sun]
           selector:
             select:
               multiple: true
-              mode: list
+              mode: dropdown
               options:
                 - {label: Lunes, value: mon}
                 - {label: Martes, value: tue}
@@ -87,7 +88,7 @@ blueprint:
           selector:
             select:
               multiple: true
-              mode: list
+              mode: dropdown
               options:
                 - {label: Lunes, value: mon}
                 - {label: Martes, value: tue}
@@ -99,6 +100,7 @@ blueprint:
     correo:
       name: Correo
       icon: mdi:email-outline
+      description: Destinatarios de la alerta. Se registran antes en la integración SMTP.
       collapsed: true
       input:
         destinatarios:
@@ -110,28 +112,34 @@ blueprint:
               filter:
                 - domain: notify
                   integration: smtp
+    horario_correo:
+      name: Horario del correo
+      icon: mdi:email-fast-outline
+      description: "Solo cambia cuándo se envía el correo; la grabación no se afecta. Activa el interruptor para enviar solo entre Desde y Hasta, en los Días con horario. Los Días de todo el día envían a cualquier hora."
+      collapsed: true
+      input:
         usar_horario_correo:
           name: Enviar correo solo en un horario
           default: false
           selector:
             boolean: {}
         hora_inicio_correo:
-          name: Correo desde
+          name: Desde
           default: "18:00:00"
           selector:
             time: {}
         hora_fin_correo:
-          name: Correo hasta
+          name: Hasta
           default: "07:00:00"
           selector:
             time: {}
         dias_correo:
-          name: Días del correo
+          name: Días con horario
           default: [mon, tue, wed, thu, fri, sat, sun]
           selector:
             select:
               multiple: true
-              mode: list
+              mode: dropdown
               options:
                 - {label: Lunes, value: mon}
                 - {label: Martes, value: tue}
@@ -141,12 +149,12 @@ blueprint:
                 - {label: Sábado, value: sat}
                 - {label: Domingo, value: sun}
         dias_todo_el_dia_correo:
-          name: Días de todo el día del correo (sin horario)
+          name: Días de todo el día (sin horario)
           default: []
           selector:
             select:
               multiple: true
-              mode: list
+              mode: dropdown
               options:
                 - {label: Lunes, value: mon}
                 - {label: Martes, value: tue}
